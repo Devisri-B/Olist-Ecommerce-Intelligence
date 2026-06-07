@@ -1,0 +1,18 @@
+{
+  "gross_merchandise_value_brl": 15419773.75,
+  "orders": 96478,
+  "unique_customers": 93358,
+  "avg_order_value_brl": 159.83,
+  "median_delivery_days": 10.2,
+  "late_delivery_rate_pct": 8.11,
+  "avg_freight_pct_of_order": 20.9,
+  "date_range": [
+    "2016-09-15",
+    "2018-08-29"
+  ],
+  "satisfaction_vs_delivery": {
+    "low_review_rate_on_time_pct": 9.22,
+    "low_review_rate_late_pct": 54.05,
+    "late_delivery_lift_x": 5.86
+  }
+}
