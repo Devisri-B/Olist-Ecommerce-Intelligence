@@ -1,0 +1,70 @@
+{
+  "n_customers": 93358,
+  "segments": [
+    {
+      "segment": "At-Risk High-Value",
+      "customers": 14485,
+      "avg_recency": 393.46,
+      "avg_frequency": 1.06,
+      "avg_monetary": 310.27,
+      "total_monetary": 4494288.73,
+      "revenue_share_pct": 29.15
+    },
+    {
+      "segment": "Loyal / High-Value",
+      "customers": 16526,
+      "avg_recency": 91.05,
+      "avg_frequency": 1.01,
+      "avg_monetary": 213.42,
+      "total_monetary": 3527038.24,
+      "revenue_share_pct": 22.87
+    },
+    {
+      "segment": "Needs Attention",
+      "customers": 18709,
+      "avg_recency": 220.37,
+      "avg_frequency": 1.04,
+      "avg_monetary": 156.33,
+      "total_monetary": 2924789.19,
+      "revenue_share_pct": 18.97
+    },
+    {
+      "segment": "Champions",
+      "customers": 6497,
+      "avg_recency": 91.11,
+      "avg_frequency": 1.18,
+      "avg_monetary": 311.99,
+      "total_monetary": 2027030.5,
+      "revenue_share_pct": 13.15
+    },
+    {
+      "segment": "Hibernating",
+      "customers": 22731,
+      "avg_recency": 395.99,
+      "avg_frequency": 1.01,
+      "avg_monetary": 72.96,
+      "total_monetary": 1658511.29,
+      "revenue_share_pct": 10.76
+    },
+    {
+      "segment": "Recent / Promising",
+      "customers": 14410,
+      "avg_recency": 89.79,
+      "avg_frequency": 1.01,
+      "avg_monetary": 54.69,
+      "total_monetary": 788115.8,
+      "revenue_share_pct": 5.11
+    }
+  ],
+  "kmeans": {
+    "best_k": 4,
+    "silhouette": 0.3708,
+    "grid": {
+      "3": 0.3597,
+      "4": 0.3708,
+      "5": 0.3563,
+      "6": 0.3452,
+      "7": 0.3572
+    }
+  }
+}
