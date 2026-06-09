@@ -1,0 +1,11 @@
+{
+  "n_train": 76659,
+  "n_test": 19165,
+  "positive_rate": 0.1281,
+  "roc_auc": 0.752,
+  "pr_auc": 0.4759,
+  "brier": 0.1561,
+  "best_threshold": 0.6694,
+  "f1_at_threshold": 0.4861,
+  "shap_figure": "reports/figures/06_shap_importance.png"
+}
