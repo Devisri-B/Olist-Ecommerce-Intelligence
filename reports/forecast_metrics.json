@@ -1,0 +1,9 @@
+{
+  "granularity": "weekly",
+  "horizon_weeks": 8,
+  "train_weeks": 78,
+  "ets_mape_pct": 33.26,
+  "ets_rmse_brl": 85026.84,
+  "naive_mape_pct": 41.37,
+  "test_mean_weekly_revenue_brl": 249462.61
+}
