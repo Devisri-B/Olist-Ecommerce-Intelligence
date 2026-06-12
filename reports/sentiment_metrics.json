@@ -1,0 +1,40 @@
+{
+  "n_reviews": 36637,
+  "positive_rate": 0.704,
+  "f1": 0.9437,
+  "roc_auc": 0.9708,
+  "top_positive_terms": [
+    "\u00f3timo",
+    "r\u00e1pido",
+    "parab\u00e9ns",
+    "antes",
+    "lindo",
+    "amei",
+    "excelente",
+    "r\u00e1pida",
+    "obrigada",
+    "perfeito",
+    "bom",
+    "adorei",
+    "\u00f3tima",
+    "tudo",
+    "bem"
+  ],
+  "top_negative_terms": [
+    "p\u00e9ssimo",
+    "p\u00e9ssima",
+    "inferior",
+    "ruim",
+    "nem",
+    "comprei",
+    "pior",
+    "insatisfeita",
+    "recebi",
+    "nenhuma",
+    "porcaria",
+    "resposta",
+    "absurdo",
+    "atrasada",
+    "boa tarde"
+  ]
+}
