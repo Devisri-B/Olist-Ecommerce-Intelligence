@@ -1,0 +1,37 @@
+{
+  "hypothesis_test": {
+    "control_on_time": {
+      "n": 88163,
+      "bad_review_rate": 0.0922
+    },
+    "treatment_late": {
+      "n": 7661,
+      "bad_review_rate": 0.5405
+    },
+    "abs_difference": 0.4483,
+    "relative_lift_pct": 486.1,
+    "ci95_difference": [
+      0.437,
+      0.4596
+    ],
+    "z_stat": 77.61,
+    "p_value": 0.0,
+    "cohens_h": 1.035,
+    "significant_at_0.05": true
+  },
+  "power_analysis": {
+    "baseline_rate": 0.0922,
+    "min_detectable_effect_rel": 0.1,
+    "alpha": 0.05,
+    "power": 0.8,
+    "required_n_per_arm": 16138
+  },
+  "adjusted_model": {
+    "adjusted_odds_ratio_is_late": 12.25,
+    "ci95": [
+      11.64,
+      12.9
+    ],
+    "pseudo_r2": 0.1379
+  }
+}
