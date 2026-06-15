@@ -1,0 +1,119 @@
+"""Interactive Streamlit dashboard for the Olist E-Commerce Intelligence project.
+
+Run:
+    streamlit run dashboard/app.py
+
+Tabs: Executive KPIs · Customer Segments · Satisfaction Risk · Reviews (GenAI).
+Reads the artifacts produced by the pipeline (see `scripts/run_pipeline.py`).
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+PROC = ROOT / "data" / "processed"
+REPORTS = ROOT / "reports"
+
+st.set_page_config(page_title="Olist E-Commerce Intelligence", layout="wide", page_icon="🛒")
+
+
+@st.cache_data
+def load_json(name):
+    p = REPORTS / name
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+@st.cache_data
+def load_parquet(name):
+    p = PROC / name
+    return pd.read_parquet(p) if p.exists() else pd.DataFrame()
+
+
+st.title("🛒 Olist E-Commerce Intelligence")
+st.caption("Real Brazilian e-commerce data (Kaggle: olistbr/brazilian-ecommerce) — "
+           "analytics, ML, forecasting, and GenAI in one project.")
+
+kpis = load_json("kpis.json")
+if not kpis:
+    st.warning("No artifacts found. Run `python scripts/run_pipeline.py` first.")
+    st.stop()
+
+tab1, tab2, tab3, tab4 = st.tabs(
+    ["📊 Executive KPIs", "👥 Segments", "⚠️ Satisfaction Risk", "💬 Reviews (GenAI)"])
+
+# ------------------------------------------------------------------ KPIs
+with tab1:
+    c = st.columns(4)
+    c[0].metric("GMV", f"R${kpis['gross_merchandise_value_brl']/1e6:.1f}M")
+    c[1].metric("Orders", f"{kpis['orders']:,}")
+    c[2].metric("Avg Order Value", f"R${kpis['avg_order_value_brl']:.0f}")
+    c[3].metric("Late Delivery Rate", f"{kpis['late_delivery_rate_pct']:.1f}%")
+
+    om = load_parquet("order_master.parquet")
+    if not om.empty:
+        om = om[om["order_status"] == "delivered"]
+        monthly = (om.groupby("order_month")["order_value"].sum().reset_index()
+                   .iloc[1:-1])
+        st.plotly_chart(px.line(monthly, x="order_month", y="order_value",
+                                title="Monthly GMV (R$)", markers=True),
+                        use_container_width=True)
+        sv = kpis.get("satisfaction_vs_delivery", {})
+        if sv:
+            st.info(f"**Ops insight:** late deliveries have a "
+                    f"**{sv['late_delivery_lift_x']}× higher** bad-review rate "
+                    f"({sv['low_review_rate_late_pct']}% vs {sv['low_review_rate_on_time_pct']}%).")
+
+# ------------------------------------------------------------------ Segments
+with tab2:
+    seg = load_parquet("customer_segments.parquet")
+    if seg.empty:
+        st.info("Run the segmentation step to populate this tab.")
+    else:
+        summary = (seg.groupby("segment")
+                   .agg(customers=("customer_unique_id", "count"),
+                        revenue=("monetary", "sum")).reset_index())
+        col = st.columns(2)
+        col[0].plotly_chart(px.bar(summary.sort_values("revenue"), x="revenue", y="segment",
+                                   orientation="h", title="Revenue by RFM segment"),
+                            use_container_width=True)
+        col[1].plotly_chart(px.pie(summary, names="segment", values="customers",
+                                   title="Customers by segment"), use_container_width=True)
+        st.dataframe(summary.sort_values("revenue", ascending=False), use_container_width=True)
+
+# ------------------------------------------------------------------ Satisfaction
+with tab3:
+    m = load_json("satisfaction_metrics.json")
+    if m:
+        c = st.columns(4)
+        c[0].metric("ROC-AUC", m["roc_auc"])
+        c[1].metric("PR-AUC", m["pr_auc"])
+        c[2].metric("F1 @ threshold", m["f1_at_threshold"])
+        c[3].metric("Base rate", f"{m['positive_rate']*100:.1f}%")
+        shap_png = ROOT / "reports" / "figures" / "06_shap_importance.png"
+        if shap_png.exists():
+            st.image(str(shap_png), caption="SHAP — drivers of low-review risk")
+    ab = load_json("ab_test.json")
+    if ab:
+        t = ab["hypothesis_test"]
+        st.info(f"**Causal read:** late deliveries lift the bad-review rate from "
+                f"{t['control_on_time']['bad_review_rate']*100:.1f}% to "
+                f"{t['treatment_late']['bad_review_rate']*100:.1f}% "
+                f"(adjusted OR {ab['adjusted_model']['adjusted_odds_ratio_is_late']}).")
+
+# ------------------------------------------------------------------ GenAI
+with tab4:
+    st.write("Semantic search over real customer reviews (multilingual embeddings).")
+    q = st.text_input("Search reviews", value="atraso na entrega")
+    if st.button("Search") and q:
+        try:
+            from src.genai.rag import ReviewRAG
+            rag = ReviewRAG()
+            for h in rag.search(q, k=6):
+                st.markdown(f"**{h['review_score']}★** · sim {h['similarity']} — {h['text']}")
+        except Exception as exc:
+            st.error(f"Index not built yet: {exc}")
