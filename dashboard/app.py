@@ -9,6 +9,7 @@ Reads the artifacts produced by the pipeline (see `scripts/run_pipeline.py`).
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -16,6 +17,11 @@ import plotly.express as px
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
+# Streamlit puts the script's folder (dashboard/) on sys.path, NOT the repo root,
+# so `import src...` fails without this. Must run before any `from src ...`.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 PROC = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports"
 
@@ -106,14 +112,36 @@ with tab3:
                 f"(adjusted OR {ab['adjusted_model']['adjusted_odds_ratio_is_late']}).")
 
 # ------------------------------------------------------------------ GenAI
+@st.cache_resource
+def get_rag():
+    """Load the RAG index once per session (embedding model is heavy)."""
+    from src.genai.rag import INDEX_PATH, ReviewRAG
+    if not Path(INDEX_PATH).exists():
+        return None
+    return ReviewRAG()
+
+
 with tab4:
     st.write("Semantic search over real customer reviews (multilingual embeddings).")
-    q = st.text_input("Search reviews", value="atraso na entrega")
-    if st.button("Search") and q:
-        try:
-            from src.genai.rag import ReviewRAG
-            rag = ReviewRAG()
-            for h in rag.search(q, k=6):
-                st.markdown(f"**{h['review_score']}★** · sim {h['similarity']} — {h['text']}")
-        except Exception as exc:
-            st.error(f"Index not built yet: {exc}")
+    from src.genai.rag import INDEX_PATH
+    if not Path(INDEX_PATH).exists():
+        st.info(
+            "🔍 The review vector index isn't present in this deployment.\n\n"
+            "Semantic search needs `models/review_index.pkl`, which is generated "
+            "from the (gitignored) dataset and is **not** committed. To enable this "
+            "tab, run the pipeline where the app is hosted:\n\n"
+            "```bash\npython -m src.data.download\n"
+            "python -m src.data.build_features\n"
+            "python -m src.genai.rag --build\n```"
+        )
+    else:
+        q = st.text_input("Search reviews", value="atraso na entrega")
+        if st.button("Search") and q:
+            try:
+                with st.spinner("Loading multilingual model + searching…"):
+                    rag = get_rag()
+                    hits = rag.search(q, k=6)
+                for h in hits:
+                    st.markdown(f"**{h['review_score']}★** · sim {h['similarity']} — {h['text']}")
+            except Exception as exc:
+                st.error(f"Search failed: {exc}")
