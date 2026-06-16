@@ -4,9 +4,12 @@
 [Olist Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 (~100k real orders, 2016–2018).**
 
-[![CI](https://github.com/Devisri-B/olist-ecommerce-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/Devisri-B/olist-ecommerce-intelligence/actions/workflows/ci.yml)
+[![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://olist-ecommerce-intelligence.streamlit.app)
+[![CI](https://github.com/Devisri-B/Olist-Ecommerce-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/Devisri-B/Olist-Ecommerce-Intelligence/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
+
+### 🔗 Live app: **https://olist-ecommerce-intelligence.streamlit.app**
 
 ---
 
@@ -23,7 +26,7 @@
 | **Revenue forecasting** | Weekly Holt-Winters, **MAPE 33%** (beats seasonal-naive 41%) | `src/models/forecast.py` |
 | **Experimentation / causal** | Late delivery → bad-review odds ratio **12.3** (adj.), full power analysis | `src/experiments/ab_test.py` |
 | **Serving** | FastAPI service (`/predict`, `/recommend`, `/search`, `/sentiment`) | `src/api/main.py` |
-| **App** | Interactive Streamlit dashboard | `dashboard/app.py` |
+| **App** | [Live interactive Streamlit dashboard](https://olist-ecommerce-intelligence.streamlit.app) | `dashboard/app.py` |
 
 **⭐ Standout business insight:** late deliveries carry a **5.9× higher bad-review
 rate** (54% vs 9%), and this survives confound adjustment (odds ratio 12.3) — a
