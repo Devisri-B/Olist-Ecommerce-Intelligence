@@ -1,0 +1,14 @@
+# Lightweight dependency set for deploying ONLY the Streamlit dashboard
+# (e.g. Streamlit Community Cloud). Point the platform's "requirements file"
+# setting at dashboard/requirements.txt to get a fast, low-memory build.
+#
+# The full project (training, API, MLflow, etc.) uses the root requirements.txt.
+streamlit>=1.33
+pandas>=2.1
+numpy>=1.26
+plotly>=5.20
+
+# Needed for the live semantic-search (GenAI) tab, which ships a compact
+# committed index in dashboard/assets/. torch installs its CPU build on Cloud.
+sentence-transformers>=2.6
+torch>=2.2

@@ -34,10 +34,21 @@ def load_json(name):
     return json.loads(p.read_text()) if p.exists() else {}
 
 
+ASSETS = ROOT / "dashboard" / "assets"
+DEMO_INDEX = ASSETS / "review_index_demo.pkl"
+
+
 @st.cache_data
 def load_parquet(name):
     p = PROC / name
     return pd.read_parquet(p) if p.exists() else pd.DataFrame()
+
+
+@st.cache_data
+def load_asset(name):
+    """Committed fallback summaries so the hosted app renders without raw data."""
+    p = ASSETS / name
+    return pd.read_csv(p) if p.exists() else pd.DataFrame()
 
 
 st.title("🛒 Olist E-Commerce Intelligence")
@@ -60,36 +71,52 @@ with tab1:
     c[2].metric("Avg Order Value", f"R${kpis['avg_order_value_brl']:.0f}")
     c[3].metric("Late Delivery Rate", f"{kpis['late_delivery_rate_pct']:.1f}%")
 
+    # Prefer live parquet; fall back to the committed monthly summary on cloud.
     om = load_parquet("order_master.parquet")
     if not om.empty:
         om = om[om["order_status"] == "delivered"]
         monthly = (om.groupby("order_month")["order_value"].sum().reset_index()
-                   .iloc[1:-1])
-        st.plotly_chart(px.line(monthly, x="order_month", y="order_value",
+                   .rename(columns={"order_value": "gmv", "order_month": "month"}).iloc[1:-1])
+    else:
+        monthly = load_asset("monthly_gmv.csv").rename(columns={"order_month": "month"})
+
+    if not monthly.empty:
+        st.plotly_chart(px.line(monthly, x="month", y="gmv",
                                 title="Monthly GMV (R$)", markers=True),
-                        use_container_width=True)
-        sv = kpis.get("satisfaction_vs_delivery", {})
-        if sv:
-            st.info(f"**Ops insight:** late deliveries have a "
-                    f"**{sv['late_delivery_lift_x']}× higher** bad-review rate "
-                    f"({sv['low_review_rate_late_pct']}% vs {sv['low_review_rate_on_time_pct']}%).")
+                        width="stretch")
+
+    sv = kpis.get("satisfaction_vs_delivery", {})
+    if sv:
+        st.info(f"**Ops insight:** late deliveries have a "
+                f"**{sv['late_delivery_lift_x']}× higher** bad-review rate "
+                f"({sv['low_review_rate_late_pct']}% vs {sv['low_review_rate_on_time_pct']}%).")
+
+    top = load_asset("top_categories.csv")
+    if not top.empty:
+        st.plotly_chart(px.bar(top.sort_values("revenue"), x="revenue", y="category",
+                               orientation="h", title="Top categories by revenue (R$)"),
+                        width="stretch")
 
 # ------------------------------------------------------------------ Segments
 with tab2:
     seg = load_parquet("customer_segments.parquet")
-    if seg.empty:
-        st.info("Run the segmentation step to populate this tab.")
-    else:
+    if not seg.empty:
         summary = (seg.groupby("segment")
                    .agg(customers=("customer_unique_id", "count"),
                         revenue=("monetary", "sum")).reset_index())
+    else:
+        summary = load_asset("segment_summary.csv")  # committed fallback
+
+    if summary.empty:
+        st.info("Run the segmentation step to populate this tab.")
+    else:
         col = st.columns(2)
         col[0].plotly_chart(px.bar(summary.sort_values("revenue"), x="revenue", y="segment",
                                    orientation="h", title="Revenue by RFM segment"),
-                            use_container_width=True)
+                            width="stretch")
         col[1].plotly_chart(px.pie(summary, names="segment", values="customers",
-                                   title="Customers by segment"), use_container_width=True)
-        st.dataframe(summary.sort_values("revenue", ascending=False), use_container_width=True)
+                                   title="Customers by segment"), width="stretch")
+        st.dataframe(summary.sort_values("revenue", ascending=False), width="stretch")
 
 # ------------------------------------------------------------------ Satisfaction
 with tab3:
@@ -112,34 +139,41 @@ with tab3:
                 f"(adjusted OR {ab['adjusted_model']['adjusted_odds_ratio_is_late']}).")
 
 # ------------------------------------------------------------------ GenAI
+def _index_path():
+    """Prefer the full local index; fall back to the committed compact demo index."""
+    from src.genai.rag import INDEX_PATH
+    if Path(INDEX_PATH).exists():
+        return INDEX_PATH
+    if DEMO_INDEX.exists():
+        return DEMO_INDEX
+    return None
+
+
 @st.cache_resource
-def get_rag():
+def get_rag(index_path: str):
     """Load the RAG index once per session (embedding model is heavy)."""
-    from src.genai.rag import INDEX_PATH, ReviewRAG
-    if not Path(INDEX_PATH).exists():
-        return None
-    return ReviewRAG()
+    from src.genai.rag import ReviewRAG
+    return ReviewRAG(index_path=index_path)
 
 
 with tab4:
     st.write("Semantic search over real customer reviews (multilingual embeddings).")
-    from src.genai.rag import INDEX_PATH
-    if not Path(INDEX_PATH).exists():
+    idx = _index_path()
+    if idx is None:
         st.info(
-            "🔍 The review vector index isn't present in this deployment.\n\n"
-            "Semantic search needs `models/review_index.pkl`, which is generated "
-            "from the (gitignored) dataset and is **not** committed. To enable this "
-            "tab, run the pipeline where the app is hosted:\n\n"
-            "```bash\npython -m src.data.download\n"
-            "python -m src.data.build_features\n"
-            "python -m src.genai.rag --build\n```"
+            "🔍 No review vector index found. Build one with "
+            "`python scripts/build_dashboard_assets.py` (compact demo index) or "
+            "`python -m src.genai.rag --build` (full index)."
         )
     else:
+        if Path(idx) == DEMO_INDEX:
+            st.caption("Using the committed compact demo index (2.5k reviews). "
+                       "The full pipeline builds a 20k-review index locally.")
         q = st.text_input("Search reviews", value="atraso na entrega")
         if st.button("Search") and q:
             try:
                 with st.spinner("Loading multilingual model + searching…"):
-                    rag = get_rag()
+                    rag = get_rag(str(idx))
                     hits = rag.search(q, k=6)
                 for h in hits:
                     st.markdown(f"**{h['review_score']}★** · sim {h['similarity']} — {h['text']}")

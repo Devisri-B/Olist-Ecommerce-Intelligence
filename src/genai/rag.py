@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import os
 import pickle
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -38,7 +39,7 @@ def _embedder():
     return SentenceTransformer(config.EMBEDDING_MODEL)
 
 
-def build_index(max_docs: int = MAX_DOCS) -> dict:
+def build_index(max_docs: int = MAX_DOCS, out_path=INDEX_PATH) -> dict:
     df = pd.read_parquet(config.PROCESSED_DIR / "reviews_clean.parquet")
     df = df[df["comment_len"] > 15].copy()
     if len(df) > max_docs:
@@ -56,16 +57,18 @@ def build_index(max_docs: int = MAX_DOCS) -> dict:
         "sentiment": df["sentiment"].tolist(),
         "model": config.EMBEDDING_MODEL,
     }
-    with open(INDEX_PATH, "wb") as fh:
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "wb") as fh:
         pickle.dump(store, fh)
     log.info("Saved index (%d docs, dim=%d) -> %s",
-             len(texts), store["embeddings"].shape[1], INDEX_PATH)
+             len(texts), store["embeddings"].shape[1], out_path)
     return store
 
 
 class ReviewRAG:
-    def __init__(self):
-        with open(INDEX_PATH, "rb") as fh:
+    def __init__(self, index_path=INDEX_PATH):
+        with open(index_path, "rb") as fh:
             self.store = pickle.load(fh)
         self.model = _embedder()
         self.emb = self.store["embeddings"]

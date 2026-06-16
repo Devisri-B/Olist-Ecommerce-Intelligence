@@ -9,7 +9,11 @@ forecast -> recommender -> sentiment -> ab_test -> (rag index).
 from __future__ import annotations
 
 import argparse
+import sys
 import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # allow `python scripts/x.py`
 
 from src.utils import get_logger
 
@@ -18,16 +22,16 @@ log = get_logger("pipeline")
 
 def main(fast: bool = False):
     t0 = time.time()
-    from src.data import download, build_features
+    from src.data import build_features, download
     download.download()
     build_features.build_all()
 
     from src.analytics import kpis
-    from src.segmentation import rfm
-    from src.models import satisfaction, forecast
-    from src.recommender import recommender
-    from src.nlp import sentiment
     from src.experiments import ab_test
+    from src.models import forecast, satisfaction
+    from src.nlp import sentiment
+    from src.recommender import recommender
+    from src.segmentation import rfm
 
     steps = [
         ("analytics/KPIs", kpis.run),
