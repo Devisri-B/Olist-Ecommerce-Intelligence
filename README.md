@@ -8,18 +8,9 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-This project is deliberately built to cover the **full spread of modern e-commerce
-data roles** — Data Analyst, Data Scientist, ML Engineer, and AI Engineer — on a
-single, real dataset. No synthetic data is used anywhere; everything is pulled
-from Kaggle and reproducible with one command.
-
-> **Why one repo, four roles?** Hiring teams for e-commerce data roles increasingly
-> look for people who can go from a raw marketplace dump all the way to a served,
-> monitored model with a business narrative. This repo demonstrates that arc.
-
 ---
 
-## 🎯 Headline results (all on real, held-out data)
+## 🎯 Headline results
 
 | Capability | Result | Where |
 |---|---|---|
@@ -40,14 +31,11 @@ concrete, actionable target for a proactive customer-service program.
 
 ---
 
-## 🗺️ How it maps to job requirements
-
-| Role | What this repo shows |
-|---|---|
-| **Data Analyst** | SQL-style aggregations in pandas, KPI/cohort/retention analysis, executive dashboard, clear storytelling with figures |
-| **Data Scientist** | Hypothesis testing (two-proportion z-test, effect size, CIs), power/sample-size, logistic causal adjustment, RFM & clustering, forecasting |
-| **ML Engineer** | Reproducible pipeline, leakage-aware features, sklearn `Pipeline` + LightGBM, MLflow tracking, FastAPI serving, Docker, CI, tests |
-| **AI Engineer** | Sentence-transformer embeddings, vector search, RAG with optional LLM (Anthropic/OpenAI), multilingual NLP |
+## Main Features
+- SQL-style aggregations in pandas, KPI/cohort/retention analysis, executive dashboard, clear storytelling with figures 
+- Hypothesis testing (two-proportion z-test, effect size, CIs), power/sample-size, logistic causal adjustment, RFM & clustering, forecasting 
+- Reproducible pipeline, leakage-aware features, sklearn `Pipeline` + LightGBM, MLflow tracking, FastAPI serving, Docker, CI, tests 
+- Sentence-transformer embeddings, vector search, RAG with optional LLM (Anthropic/OpenAI), multilingual NLP 
 
 ---
 
@@ -157,12 +145,6 @@ curl "localhost:8000/search/reviews?q=atraso%20na%20entrega&k=3"
 `sentence-transformers` · `NLTK` · `MLflow` · `FastAPI` · `Streamlit` · `Plotly` ·
 `pytest` · `ruff` · `Docker` · `GitHub Actions`
 
-## 📁 Data & license
-
-Real data from Kaggle (**not committed** — see [`data/README.md`](data/README.md)
-to reproduce). Dataset © Olist under CC BY-NC-SA 4.0. Project code under
-[MIT](LICENSE).
-
 ---
 
-*Built by Devisri Bandaru as a portfolio project for e-commerce data/ML/AI roles.*
+*Built by Devisri Bandaru*
