@@ -9,7 +9,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-### 🔗 Live app: **https://olist-ecommerce-intelligence.streamlit.app**
+###  🔗 Live app: **https://olist-ecommerce-intelligence.streamlit.app**
 
 ---
 
