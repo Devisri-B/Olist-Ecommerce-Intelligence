@@ -144,7 +144,7 @@ def run() -> dict:
     if ctx is not None:
         import mlflow
         mlflow.log_params({"model": "lightgbm", "class_weight": "balanced"})
-        mlflow.log_metrics({k: v for k, v in metrics.items() if isinstance(v, (int, float))})
+        mlflow.log_metrics({k: v for k, v in metrics.items() if isinstance(v, int | float)})
         mlflow.end_run()
 
     return metrics
