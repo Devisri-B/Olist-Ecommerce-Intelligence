@@ -27,6 +27,7 @@ def main(fast: bool = False):
     build_features.build_all()
 
     from src.analytics import kpis
+    from src.causal import engine as causal_engine
     from src.experiments import ab_test
     from src.models import forecast, satisfaction
     from src.nlp import sentiment
@@ -41,6 +42,7 @@ def main(fast: bool = False):
         ("recommender", recommender.run),
         ("nlp/sentiment", sentiment.run),
         ("experiments/ab_test", ab_test.run),
+        ("causal/decision_engine", causal_engine.run_all),
     ]
     for name, fn in steps:
         log.info("=== %s ===", name)

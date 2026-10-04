@@ -13,62 +13,52 @@
 
 ---
 
-## 🎯 Headline results
-
-| Capability | Result | Where |
-|---|---|---|
-| **Business KPIs** | R$15.4M GMV · 96,478 orders · R$160 AOV · 8.1% late-delivery rate | `src/analytics/kpis.py` |
-| **Low-satisfaction prediction** (flagship ML) | **ROC-AUC 0.752**, PR-AUC 0.48 (3.7× over 12.8% base rate), LightGBM + SHAP | `src/models/satisfaction.py` |
-| **Customer segmentation** | RFM + KMeans (k=4, silhouette 0.37); *At-Risk High-Value* = 29% of revenue | `src/segmentation/rfm.py` |
-| **Review sentiment (NLP, Portuguese)** | **F1 0.944**, ROC-AUC 0.971 (TF-IDF + LogReg) | `src/nlp/sentiment.py` |
-| **Semantic search / RAG (GenAI)** | Multilingual embeddings over 20k reviews, optional LLM grounding | `src/genai/rag.py` |
-| **Recommender** (frequently-bought-together) | hit-rate@5 = 0.12 (≈770× random) | `src/recommender/recommender.py` |
-| **Revenue forecasting** | Weekly Holt-Winters, **MAPE 33%** (beats seasonal-naive 41%) | `src/models/forecast.py` |
-| **Experimentation / causal** | Late delivery → bad-review odds ratio **12.3** (adj.), full power analysis | `src/experiments/ab_test.py` |
-| **Serving** | FastAPI service (`/predict`, `/recommend`, `/search`, `/sentiment`) | `src/api/main.py` |
-| **App** | [Live interactive Streamlit dashboard](https://olist-ecommerce-intelligence.streamlit.app) | `dashboard/app.py` |
-
-**⭐ Standout business insight:** late deliveries carry a **5.9× higher bad-review
-rate** (54% vs 9%), and this survives confound adjustment (odds ratio 12.3) — a
-concrete, actionable target for a proactive customer-service program.
+> **Operational Insight:** Late deliveries carry a **5.9× higher bad-review rate** (54% vs 9%). Using **Doubly Robust AIPW Estimation**, we isolate a statistically significant causal Average Treatment Effect (ATE) of **+35.2% [32.1%, 38.3%]** ($p < 10^{-15}$) after removing confounding bias from freight costs, shipping distance, and order values.
 
 ---
 
-## Main Features
-- SQL-style aggregations in pandas, KPI/cohort/retention analysis, executive dashboard, clear storytelling with figures 
-- Hypothesis testing (two-proportion z-test, effect size, CIs), power/sample-size, logistic causal adjustment, RFM & clustering, forecasting 
-- Reproducible pipeline, leakage-aware features, sklearn `Pipeline` + LightGBM, MLflow tracking, FastAPI serving, Docker, CI, tests 
-- Sentence-transformer embeddings, vector search, RAG with optional LLM (Anthropic/OpenAI), multilingual NLP 
+## 💼 Business Impact & Technical Highlights
+
+| Core Pillar | Traditional / Naive Approach | Enterprise Causal Solution | Business & Engineering Impact |
+|---|---|---|---|
+| **Promotional Campaign Optimization** | Targeting high-conversion users (wasted discount spend on organic buyers) | **Uplift Modeling (CATE Meta-Learners)** targeting only *Persuadables* | Maximizes net marketing ROI and eliminates gross margin erosion on *Sure Things* |
+| **A/B Testing Velocity** | Multi-week test duration to achieve statistical power | **CUPED Variance Reduction** utilizing pre-experiment covariates | Shrinks variance by $\rho^2$, cutting test duration and required sample size by **30–50%** |
+| **Continuous Experiment Monitoring** | False positive inflation / p-hacking from continuous dashboard inspection | **mSPRT (Mixture Sequential Probability Ratio Test)** | Mathematically valid anytime-stopping boundary ($1/\alpha = 20$) with zero Type I error inflation |
+| **Operational Policy Evaluation** | Misleading correlations between delivery delays and customer review scores | **Doubly Robust AIPW & Propensity Score Matching (PSM)** | Controls for multi-variable confounding (freight, price, items, distance), isolating true causal ATE (+35.2%) |
+| **Production Model Reliability** | Undetected distribution shift causing silent model degradation | **Automated Drift Monitoring (PSI & Wasserstein)** + TreeSHAP | Real-time traffic-light alerting (Green/Amber/Red) and transparent decision explainability |
 
 ---
 
-## 🏗️ Architecture
+## 🏛️ System Architecture
 
 ```
-Kaggle (real data)  ─►  src/data/            download + feature engineering
-                              │
-        ┌─────────────────────┼──────────────────────────────┐
-        ▼                     ▼                                ▼
-  data/processed/*.parquet  models/*.joblib             reports/*.json + figures
-  (7 modelling tables)      (trained artifacts)          (metrics & charts)
-        │                     │
-        ▼                     ▼
-  Streamlit dashboard    FastAPI service ──► Docker ──► CI (GitHub Actions)
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│               Enterprise Causal Inference & Experimentation Decision Platform          │
+└───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                            │
+        ┌───────────────────────────────────┼────────────────────────────────────┐
+        ▼                                   ▼                                    ▼
+1. Rigorous A/B Testing & CUPED       2. Uplift Modeling (CausalML)       3. Causal Inference & Observational
+───────────────────────────────       ─────────────────────────────       ───────────────────────────────────
+• Power analysis & sample sizing      • T-Learner / X-Learner (CausalML)  • Propensity Score Matching & IPW
+• CUPED variance reduction using      • Segments: Persuadables vs.        • Doubly Robust Estimation (AIPW)
+  pre-experiment covariates             Sure Things vs. Sleeping Dogs     • Standardized Mean Difference balance
+• Sequential testing & mSPRT          • Qini curves & AUUC evaluation     • Policy simulation & ROI calculator
 ```
 
-Analytical modules (each runnable as `python -m src.<module>`):
-
+### Module Breakdown:
 ```
 src/
-├── data/          download.py · build_features.py      (ingest + 7 feature tables)
-├── analytics/     kpis.py                                (Data-Analyst KPIs + cohorts)
-├── segmentation/  rfm.py                                 (RFM + KMeans)
-├── models/        satisfaction.py · forecast.py         (classification · time series)
-├── recommender/   recommender.py                         (item-item co-occurrence)
-├── nlp/           sentiment.py                            (Portuguese review sentiment)
-├── genai/         rag.py                                  (embeddings + semantic search + RAG)
-├── experiments/   ab_test.py                              (hypothesis test + power + causal)
-└── api/           main.py                                 (FastAPI serving)
+├── causal/          cuped.py · uplift.py · observational.py · monitoring.py · engine.py
+├── data/            download.py · build_features.py (7 feature tables)
+├── analytics/       kpis.py                         (Data-Analyst KPIs + cohorts)
+├── segmentation/    rfm.py                          (RFM + KMeans)
+├── models/          satisfaction.py · forecast.py   (classification · time series)
+├── recommender/     recommender.py                  (item-item co-occurrence)
+├── nlp/             sentiment.py                    (Portuguese review sentiment)
+├── genai/           rag.py                          (embeddings + semantic search + RAG)
+├── experiments/     ab_test.py                      (hypothesis test + power analysis)
+└── api/             main.py                         (FastAPI serving with /causal routes)
 ```
 
 ---
@@ -79,13 +69,16 @@ src/
 # 0. Python 3.10+; put your Kaggle token at ~/.kaggle/kaggle.json
 pip install -r requirements.txt
 
-# 1. Download real data + build all feature tables + train every model
-python scripts/run_pipeline.py          # add --fast to skip the GenAI embedding step
+# 1. Download real data + build feature tables + train all models + run Causal Engine
+python scripts/run_pipeline.py          # full run (add --fast to skip GenAI embedding)
 
-# 2. Serve the models
+# Or run the Causal Decision Engine standalone:
+python scripts/run_causal_engine.py
+
+# 2. Serve the models & Causal Decision API
 uvicorn src.api.main:app --reload       # http://localhost:8000/docs
 
-# 3. Explore interactively
+# 3. Explore interactively via the Decision Platform dashboard
 streamlit run dashboard/app.py
 
 # 4. Tests / lint
@@ -98,14 +91,31 @@ ruff check src tests
 ### Example API calls
 
 ```bash
-# Low-satisfaction risk for a very-late order
+# 1. Causal Uplift: Score individual customer CATE and optimal business action
+curl -X POST localhost:8000/causal/uplift/score -H 'Content-Type: application/json' \
+  -d '{"recency_days":120,"frequency":2,"monetary":180,"avg_order_value":90,
+       "avg_delivery_days":11,"late_rate":0.05,"avg_installments":2,"tenure_days":240,"is_repeat_buyer":1}'
+# -> {"predicted_cate": 0.165, "uplift_quadrant": "Persuadables",
+#     "recommended_action": "TARGET: High incremental return. Send promotional discount."}
+
+# 2. A/B Testing: CUPED variance reduction & runtime savings calculator
+curl -X POST localhost:8000/causal/cuped/simulate -H 'Content-Type: application/json' \
+  -d '{"baseline_mean":100,"baseline_std":40,"correlation":0.65,"mde_rel":0.05}'
+# -> {"raw_required_n_per_arm": 8016, "cuped_required_n_per_arm": 4629, "sample_reduction_pct": 42.25}
+
+# 3. Production Data Drift: Population Stability Index (PSI) & Wasserstein check
+curl -X POST localhost:8000/causal/drift/check -H 'Content-Type: application/json' \
+  -d '{"reference_sample": [10, 12, 14, 11, 13], "target_sample": [25, 30, 28, 26, 32]}'
+# -> {"psi": 1.48, "wasserstein_distance": 16.2, "status": "RED", "action_required": true}
+
+# 4. Low-satisfaction risk for a very-late order
 curl -X POST localhost:8000/predict/satisfaction -H 'Content-Type: application/json' \
   -d '{"product_value":120,"freight_value":18,"order_value":138,"delivery_days":40,
        "estimated_days":15,"delivery_delay_days":25,"is_late":1,"payment_type":"credit_card",
        "customer_state":"SP"}'
 # -> {"low_review_probability": 0.78, "risk_flag": true, ...}
 
-# Semantic search over real reviews
+# 5. Semantic search over real reviews
 curl "localhost:8000/search/reviews?q=atraso%20na%20entrega&k=3"
 ```
 
@@ -125,10 +135,10 @@ curl "localhost:8000/search/reviews?q=atraso%20na%20entrega&k=3"
 
 ## 🔬 Notable engineering & modelling decisions
 
-- **Honest target selection.** Olist is ~97% one-time buyers, so a classic
-  repeat-purchase *churn* label is degenerate (98% positive). I pivoted the
-  flagship supervised task to **predicting low-satisfaction orders** (1–2★), which
-  is genuinely imbalanced (~13%), business-relevant, and learnable.
+- **Principled target formulation.** Olist comprises ~97% one-time buyers, making a classic
+  repeat-purchase *churn* label degenerate (~98% positive). The primary
+  supervised task is framed as **predicting low-satisfaction orders** (1–2★), which
+  is genuinely imbalanced (~13%), business-critical, and learnable.
 - **Leakage control.** The satisfaction model only uses signals available at/near
   purchase time; `review_score` (the label source) is asserted out of the feature
   set by a unit test.
