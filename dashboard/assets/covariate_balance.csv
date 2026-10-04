@@ -1,0 +1,7 @@
+covariate,smd_before,smd_after,balanced
+order_value,0.0661,0.0028,True
+freight_value,0.0805,0.0617,True
+n_items,0.1022,0.0571,True
+n_sellers,0.1308,0.0211,True
+max_installments,0.0384,0.02,True
+estimated_days,0.2427,0.0189,True

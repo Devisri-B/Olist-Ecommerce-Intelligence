@@ -1,0 +1,9 @@
+feature,psi,wasserstein_distance,status,recommended_action
+avg_delivery_days,0.2071,4.6467,AMBER,Investigate (Moderate shift detected)
+avg_order_value,0.0464,26.3894,GREEN,None (Distribution stable)
+monetary,0.0026,8.0212,GREEN,None (Distribution stable)
+recency_days,0.0006,2.8631,GREEN,None (Distribution stable)
+avg_installments,0.0005,0.0394,GREEN,None (Distribution stable)
+frequency,0.0,0.0034,GREEN,None (Distribution stable)
+late_rate,0.0,0.0066,GREEN,None (Distribution stable)
+tenure_days,0.0,0.337,GREEN,None (Distribution stable)
