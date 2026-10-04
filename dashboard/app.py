@@ -161,7 +161,7 @@ with tab_kpis:
                 color_discrete_sequence=["#2563eb"],
             )
             fig_gmv.update_layout(template="plotly_white", margin=dict(l=20, r=20, t=40, b=20))
-            st.plotly_chart(fig_gmv, use_container_width=True)
+            st.plotly_chart(fig_gmv, width="stretch")
 
     with col_chart2:
         top = load_asset("top_categories.csv")
@@ -176,7 +176,7 @@ with tab_kpis:
                 color_continuous_scale="Blues",
             )
             fig_cat.update_layout(template="plotly_white", margin=dict(l=20, r=20, t=40, b=20))
-            st.plotly_chart(fig_cat, use_container_width=True)
+            st.plotly_chart(fig_cat, width="stretch")
 
 # ==============================================================================
 # TAB 2: A/B TESTING & CUPED VARIANCE REDUCTION
@@ -215,7 +215,7 @@ with tab_cuped:
             "Status": "Variance Reduced by ~24-42%",
         },
     ])
-    st.dataframe(comp_df, use_container_width=True, hide_index=True)
+    st.dataframe(comp_df, width="stretch", hide_index=True)
 
     st.markdown("---")
     col_sim_ctrl, col_sim_plot = st.columns([1, 2])
@@ -251,7 +251,7 @@ with tab_cuped:
                 template="plotly_white",
                 margin=dict(l=20, r=20, t=40, b=20),
             )
-            st.plotly_chart(fig_power, use_container_width=True)
+            st.plotly_chart(fig_power, width="stretch")
 
     seq = cuped_data.get("sequential_testing", {}).get("msprt", {})
     if seq:
@@ -268,7 +268,7 @@ with tab_cuped:
             )
             fig_msprt.add_hline(y=seq.get("boundary_threshold", 20.0), line_dash="dash", line_color="red", annotation_text="Stopping Boundary (α=0.05)")
             fig_msprt.update_layout(template="plotly_white", margin=dict(l=20, r=20, t=40, b=20))
-            st.plotly_chart(fig_msprt, use_container_width=True)
+            st.plotly_chart(fig_msprt, width="stretch")
 
     with st.expander("📐 Technical Methodology & Formulation (Click to view)"):
         st.markdown(
@@ -322,7 +322,7 @@ with tab_uplift:
                 template="plotly_white",
                 margin=dict(l=20, r=20, t=40, b=20),
             )
-            st.plotly_chart(fig_qini, use_container_width=True)
+            st.plotly_chart(fig_qini, width="stretch")
 
     with col_decile:
         deciles_df = load_asset("uplift_deciles.csv")
@@ -337,7 +337,7 @@ with tab_uplift:
                 labels={"decile": "Decile", "observed_uplift": "Uplift Rate (P_treat - P_ctrl)"},
             )
             fig_dec.update_layout(template="plotly_white", margin=dict(l=20, r=20, t=40, b=20))
-            st.plotly_chart(fig_dec, use_container_width=True)
+            st.plotly_chart(fig_dec, width="stretch")
 
     st.markdown("---")
     q_col1, q_col2 = st.columns([1, 1])
@@ -360,7 +360,7 @@ with tab_uplift:
                 hole=0.4,
             )
             fig_quad.update_layout(margin=dict(l=20, r=20, t=40, b=20))
-            st.plotly_chart(fig_quad, use_container_width=True)
+            st.plotly_chart(fig_quad, width="stretch")
 
     with q_col2:
         st.markdown("#### Strategic Action Playbook")
@@ -371,7 +371,7 @@ with tab_uplift:
                 {"Quadrant": "⚪ Lost Causes", "Action": "Suppress", "Rationale": "Dormant users unresponsive to discounts; saves ad budget."},
                 {"Quadrant": "🔴 Sleeping Dogs", "Action": "Do Not Touch", "Rationale": "Outreach triggers notification fatigue or unsubscribes."},
             ]),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -441,7 +441,7 @@ with tab_obs:
             "Confounder Control": "Doubly Robust (Robins et al.)",
         },
     ])
-    st.dataframe(obs_summary_df, use_container_width=True, hide_index=True)
+    st.dataframe(obs_summary_df, width="stretch", hide_index=True)
 
     balance_df = load_asset("covariate_balance.csv")
     if not balance_df.empty:
@@ -466,7 +466,7 @@ with tab_obs:
             template="plotly_white",
             margin=dict(l=20, r=20, t=40, b=20),
         )
-        st.plotly_chart(fig_smd, use_container_width=True)
+        st.plotly_chart(fig_smd, width="stretch")
 
     sim_policies = obs_data.get("counterfactual_policy_simulation", [])
     if sim_policies:
@@ -480,7 +480,7 @@ with tab_obs:
                 "new_overall_bad_review_rate_pct": "New Marketplace Bad Review Rate (%)",
                 "estimated_retained_gmv_brl": "Retained Annual Customer LTV (R$)",
             }),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -514,7 +514,7 @@ with tab_drift:
         st.markdown("#### Production Feature Drift (PSI & Wasserstein)")
         drift_metrics = load_asset("drift_metrics.csv")
         if not drift_metrics.empty:
-            st.dataframe(drift_metrics, use_container_width=True, hide_index=True)
+            st.dataframe(drift_metrics, width="stretch", hide_index=True)
 
     with d_col2:
         st.markdown("#### TreeSHAP Decision Drivers (CATE Heterogeneity)")
@@ -531,7 +531,7 @@ with tab_drift:
                 labels={"mean_abs_shap": "Mean |SHAP Value|", "feature": "Driver Feature"},
             )
             fig_shap.update_layout(template="plotly_white", margin=dict(l=20, r=20, t=40, b=20))
-            st.plotly_chart(fig_shap, use_container_width=True)
+            st.plotly_chart(fig_shap, width="stretch")
 
     with st.expander("📐 Technical Methodology & Formulation (Click to view)"):
         st.markdown(
@@ -570,14 +570,14 @@ with tab_segments:
                 color="revenue",
                 color_continuous_scale="Viridis",
             ).update_layout(template="plotly_white", margin=dict(l=20, r=20, t=40, b=20)),
-            use_container_width=True,
+            width="stretch",
         )
         c2.plotly_chart(
             px.pie(summary, names="segment", values="customers", title="Customer Distribution by Segment", hole=0.4)
             .update_layout(margin=dict(l=20, r=20, t=40, b=20)),
-            use_container_width=True,
+            width="stretch",
         )
-        st.dataframe(summary.sort_values("revenue", ascending=False), use_container_width=True, hide_index=True)
+        st.dataframe(summary.sort_values("revenue", ascending=False), width="stretch", hide_index=True)
 
 # ==============================================================================
 # TAB 7: SATISFACTION RISK

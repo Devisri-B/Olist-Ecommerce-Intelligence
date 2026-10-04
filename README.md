@@ -13,7 +13,13 @@
 
 ---
 
-> **Operational Insight:** Late deliveries carry a **5.9× higher bad-review rate** (54% vs 9%). Using **Doubly Robust AIPW Estimation**, we isolate a statistically significant causal Average Treatment Effect (ATE) of **+35.2% [32.1%, 38.3%]** ($p < 10^{-15}$) after removing confounding bias from freight costs, shipping distance, and order values.
+## 🧰 Tech Stack
+
+`Python` · `LightGBM` · `XGBoost` · `Scikit-learn` · `CUPED` · `CausalML (S/T/X-Learner)` · `Doubly Robust AIPW` · `Propensity Score Matching` · `Statsmodels` · `SHAP` · `FastAPI` · `Streamlit` · `Plotly` · `Sentence-Transformers` · `Pytest` · `Docker` · `GitHub Actions`
+
+---
+
+> **Operational Insight:** Late deliveries carry a **5.9× higher bad-review rate** (54% vs 9%). Using **Doubly Robust AIPW Estimation**, I isolated a statistically significant causal Average Treatment Effect (ATE) of **+35.2% [32.1%, 38.3%]** ($p < 10^{-15}$) after removing confounding bias from freight costs, shipping distance, and order values.
 
 ---
 
@@ -149,14 +155,6 @@ curl "localhost:8000/search/reviews?q=atraso%20na%20entrega&k=3"
   baseline instead of over-claiming.
 - **Runs offline by default.** Embeddings are local (sentence-transformers); the
   RAG answer layer only calls an LLM if `ANTHROPIC_API_KEY`/`OPENAI_API_KEY` is set.
-
----
-
-## 🧰 Tech stack
-
-`pandas` · `scikit-learn` · `LightGBM` · `XGBoost` · `statsmodels` · `SHAP` ·
-`sentence-transformers` · `NLTK` · `MLflow` · `FastAPI` · `Streamlit` · `Plotly` ·
-`pytest` · `ruff` · `Docker` · `GitHub Actions`
 
 ---
 
